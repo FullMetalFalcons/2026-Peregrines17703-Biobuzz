@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
-public class PIDFController {
+public class PIDFController67 {
     // PIDF coefficients
     public double kP, kI, kD, kF;
 
@@ -9,7 +9,7 @@ public class PIDFController {
     private double lastError = 0;
     private double lastTime = 0;
 
-    public PIDFController(double kP, double kI, double kD, double kF) {
+    public PIDFController67(double kP, double kI, double kD, double kF) {
         this.kP = kP;
         this.kI = kI;
         this.kD = kD;

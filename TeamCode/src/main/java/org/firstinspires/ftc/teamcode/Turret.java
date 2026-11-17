@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import java.lang.Math;
@@ -16,74 +15,82 @@ public class Turret {
 
     public Point location;
     public Point target;
+    public double turretFieldAngle; // Track turret angle separately from robot
 
     public ElapsedTime time_passed;
-    public static double turret_p = 0, turret_f = 0; // TODO toon ts
+
+    // Proportional gain for turret positioning (tune this on your robot)
+    public static double turret_p = 0.05;
 
     public Point RightHive = new Point(58, 58);
     public Point LeftHive = new Point(58, 84);
-    //TODO gear ratio is 74/24
+
+    // Conversion factor: ticks per degree
+    private final double ticksPerDegree = 74.0 / 24.0;
 
     public void init(HardwareMap hwMap, Point robot) {
         turret = (DcMotorEx) hwMap.dcMotor.get("turret");
-        turret.setDirection(DcMotorSimple.Direction.FORWARD);
+        turret.setDirection(DcMotorSimple.Direction.REVERSE);
         turret.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        // Use RUN_WITHOUT_ENCODER when handling custom proportional math in software
         turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(turret_p, 0, 0, turret_f));
-
-        location = new Point(robot.getX(), robot.getY());
+        location = new Point(robot.getX(), robot.getY(), robot.getAngle());
+        turretFieldAngle = robot.getAngle();
+        target = RightHive;
     }
 
+    public double getDistance(Point robot) {
+        Point tar = (robot.getY() >= 75) ? RightHive : LeftHive;
+        if (robot.getY() >= 75) {
+            tar = RightHive;
+        }
+        if (robot.getY() < 75) {
+            tar = LeftHive;
+        }
+        else { tar = RightHive; }
+
+        return Math.abs(Math.sqrt(
+                (Math.pow(tar.getX()-robot.getX(), 2)) +
+                        (Math.pow(tar.getY()-robot.getY(), 2))
+        ));
+    }
+
+    public static double errorDeg;
     public void loop(Point robot) {
-        location.update(robot.getX(), robot.getY(), location.getAngle());
+        target = (robot.getY() >= 75) ? RightHive : LeftHive;
 
-        double thing = Math.toIntExact(Math.round(Math.toDegrees(Math.atan2(target.getY()-location.getY(), target.getX()- location.getX()))));
+        double fieldAngleToTarget = Math.toDegrees(
+                Math.atan2(target.getY() - robot.getY(), target.getX() - robot.getX()));
 
-        double factor = 1.0;
+        double desired = fieldAngleToTarget - robot.getAngle() - 80; // degrees, turret-relative
+        if (desired > 270) desired -= 360;   // same window as Kestrel
+        if (desired < -40) desired += 360;
 
-        if (location.getY() >= 75) {
-            target = RightHive;
-        }
-        if (location.getY() < 75) {
-            target = LeftHive;
-        }
+        double turretAngle = turret.getCurrentPosition() / ticksPerDegree;
+        errorDeg = desired - turretAngle;            // <-- the missing piece
 
-        double turnDistance = calculateOffset(target);
+        double power = errorDeg * turret_p;
+        power = Math.max(-0.4, Math.min(0.4, power));
+        turret.setPower(Math.abs(errorDeg) > 1.0 ? power : 0);
 
-        // TODO: Make formula to convert degrees to running motor for set time
-
-        while (turret.getCurrentPosition() != thing*factor) {
-            if (turnDistance > 0)  {
-                turret.setPower(0.25);
-            }
-            else if (turnDistance < 0) {
-                turret.setPower(-0.25);
-            }
-        }
-
-        turret.setPower(0);
-
-        location.update(robot.getX(), robot.getY(), Math.toDegrees(Math.atan2(target.getY()-location.getY(), target.getX()- location.getX())));
+        turretFieldAngle = robot.getAngle() + turretAngle;
     }
-
-    public double calculateOffset(Point target) {
+    public double calculateOffset(Point target, Point robot) {
         double offset = 0.0;
 
-        double wantedAngle = Math.toDegrees(Math.atan2(target.getY()-location.getY(), target.getX()- location.getX()));
+        double angle_of_breaking = robot.getAngle() + 270;
 
-        if (wantedAngle >= 200 && location.getAngle() < 200) {
-            offset = (wantedAngle - location.getAngle()) - 360;
-        }
-        else if (wantedAngle < 200 && location.getAngle() >= 200) {
-            offset = (wantedAngle - location.getAngle()) + 360;
-        }
-        else {
-            offset = wantedAngle - location.getAngle();
-        }
+        // Calculate angle to target relative to field grid
+        double wantedAngle = Math.toDegrees(Math.atan2(target.getY() - location.getY(), target.getX() - location.getX()));
+        double currentHeading = robot.getAngle();
 
-        return offset;
+        double diff = wantedAngle - currentHeading;
+
+        // Normalize angle difference to [-180, 180] for smooth shortest-path rotation
+        if (diff >= angle_of_breaking) diff -= 360;
+
+        return diff;
     }
 }

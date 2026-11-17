@@ -36,7 +36,7 @@ public class Point {
         this.x = x;
         this.y = y;
 
-        while (angle >= 360) {
+        if (angle >= 360) {
             this.angle = angle-360;
         }
         this.angle = angle;
