@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.old;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -20,7 +20,7 @@ public class PeregrineSystem {
 
     private double currentHeading;
     public static double currentVelocity;
-    public static double targetVelocity = -211.67922;
+    public static double yIntercept = -211.67922;
 
     public static double lightColor = 0.7;
     public boolean autoAlign = false;
@@ -82,10 +82,10 @@ public class PeregrineSystem {
     }
 
     public void update(double distance) {
-        //motorLaunch.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-        //        new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
+        motorLaunch.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+        new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
 
-        double thing = 17.51116*distance+targetVelocity;
+        double thing = 17.51116*distance+yIntercept;
 
         currentVelocity = motorLaunch.getVelocity();
 
