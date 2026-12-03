@@ -27,7 +27,7 @@ public class PeregrinesTeleOp extends OpMode {
     double[] stepSizes = {1.0, 0.1, 0.01, 0.001, 0.0001};
     int stepIndex;
 
-    Turret bobGammons = new Turret();
+    //Turret bobGammons = new Turret();
 
     double targetHeading;
     double targetDistance;
@@ -58,7 +58,6 @@ public class PeregrinesTeleOp extends OpMode {
     public void init() {
         follower = Constants.create(hardwareMap);
         follower.setPose(PeregrineAutonomous.lastPose);
-        Launcher.init(hardwareMap);
 
         stephenPose = follower.pose();
 
@@ -66,9 +65,11 @@ public class PeregrinesTeleOp extends OpMode {
 
         wyattMunster = new Point(stephenPose.x(), stephenPose.y(), stephenPose.heading());
 
+        Launcher.init(hardwareMap, wyattMunster);
+
         isFieldCentric = false;
 
-        bobGammons.init(hardwareMap, wyattMunster);
+        //bobGammons.init(hardwareMap, wyattMunster);
 
         heading_PIDF = new HeadingPIDF(heading_p, 0, heading_d, heading_f);
 
@@ -113,6 +114,7 @@ public class PeregrinesTeleOp extends OpMode {
             PeregrineSystem.yIntercept -= 25;
          }
          */
+
 
         if (stephenPose.y() >= 75) {
             tar = RightHive;

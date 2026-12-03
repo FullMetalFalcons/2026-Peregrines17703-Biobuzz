@@ -26,7 +26,9 @@ public class Turret {
     public Point LeftHive = new Point(58, 84);
 
     // Conversion factor: ticks per degree
-    private final double ticksPerDegree = 74.0 / 24.0;
+    private final double ticksPerDegree = ((74.0 / 24.0) * 384.5) / 360;
+    //multiplied by 384.5 because thats what gobilda says the ticks per rev are for a 435 rpm motor. 74/24 is the gear ratio meaning that it takes 74/24 * 384.5 ticks per rev
+    //divide it by 360 to get the ticks per degree
 
     public void init(HardwareMap hwMap, Point robot) {
         turret = (DcMotorEx) hwMap.dcMotor.get("turret");

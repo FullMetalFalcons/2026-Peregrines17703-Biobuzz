@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.purple.Point;
+
 public class PeregrineLauncher {
     public boolean isLaunching;
     public boolean isIntaking;
@@ -35,9 +37,11 @@ public class PeregrineLauncher {
         isBusy = false;
     }
 
-    public void init(HardwareMap hwMap) {
+    public void init(HardwareMap hwMap, Point robot) {
         this.hwMap = hwMap;
 
+        turret = new PeregrineTurret(hwMap, robot);
+        turret.init();
         flywheel = (DcMotorEx) this.hwMap.dcMotor.get("shooter");
         flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
         flywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -54,23 +58,23 @@ public class PeregrineLauncher {
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         matchLoaderLeft = (Servo) this.hwMap.servo.get("mll");
-        matchLoaderRight = (Servo) this.hwMap.servo.get("mlr");
+        //matchLoaderRight = (Servo) this.hwMap.servo.get("mlr");
 
         light = (Servo) this.hwMap.servo.get("light");
-        gate = (Servo) this.hwMap.servo.get("gate");
+        //gate = (Servo) this.hwMap.servo.get("mll");
 
         isMatchLoaderActive = false;
         isGateOpen = false;
 
-        gate.setPosition(0);
+        //gate.setPosition(0);
         matchLoaderLeft.setPosition(0.5);
-        matchLoaderRight.setPosition(0.25);
+        //matchLoaderRight.setPosition(0.25);
     }
 
     public void update(double distance, Pose robot) {
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
-
+        turret.loop(20, new Point(robot.x(), robot.y(), robot.heading()));
         if (robot.y() >= 70) {
             target = new Pose(57, 84);
         }
@@ -107,20 +111,20 @@ public class PeregrineLauncher {
         }
 
         if (isMatchLoaderActive) {
-            matchLoaderRight.setPosition(1.0);
-            matchLoaderLeft.setPosition(0.0);
+            //matchLoaderRight.setPosition(1.0);
+            matchLoaderLeft.setPosition(0.5);
         }
         else {
-            matchLoaderLeft.setPosition(0.5);
-            matchLoaderRight.setPosition(0.25);
+            matchLoaderLeft.setPosition(0.0);
+            //matchLoaderRight.setPosition(0.5);
         }
 
-        if (isGateOpen) {
+        /*if (isGateOpen) {
             gate.setPosition(0.5);
         }
         else {
             gate.setPosition(0.0);
-        }
+        }*/
 
         light.setPosition(lightColor);
 

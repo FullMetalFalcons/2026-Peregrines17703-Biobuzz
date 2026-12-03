@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.purple.Point;
 import org.firstinspires.ftc.teamcode.purple.TurretDirection;
 
 public class PeregrineTurret {
@@ -17,9 +18,9 @@ public class PeregrineTurret {
     double turret_p, turret_f;
 
     HardwareMap hwMap;
-    public PeregrineTurret(HardwareMap hwMap, Pose robot) {
+    public PeregrineTurret(HardwareMap hwMap, Point robot) {
         this.hwMap = hwMap;
-        currentAngle = robot.heading();
+        currentAngle = robot.getAngle();
     }
 
     public void init() {
@@ -31,9 +32,9 @@ public class PeregrineTurret {
                 new PIDFCoefficients(turret_p, 0, 0, turret_f));
     }
 
-    public void loop(double targetAngle, Pose robot) {
-        left.update(currentAngle, targetAngle, robot.heading());
-        right.update(currentAngle, targetAngle, robot.heading());
+    public void loop(double targetAngle, Point robot) {
+        left.update(currentAngle, targetAngle, robot.getAngle());
+        right.update(currentAngle, targetAngle, robot.getAngle());
         double move;
 
         if (left.isDead()) {
@@ -58,7 +59,7 @@ public class PeregrineTurret {
     }
 
     private void goTo(double distance) {
-        double ticksPerRevolution = 1400; // TODO: Toon ts
+        double ticksPerRevolution = (74/24) * 384.5; // allegedly 384.5 is the ticks per rev on a 435 (according to gobilda) and 74/24 is gear ratio
         double factor = ticksPerRevolution / 360;
 
         if (distance * factor > turret.getCurrentPosition()) {
