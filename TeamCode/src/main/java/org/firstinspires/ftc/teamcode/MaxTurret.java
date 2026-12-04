@@ -84,7 +84,23 @@ public class MaxTurret {
 
     double getDirection()
     {
-        //motor power 1 is clockwise, that means turret spins counterclockwise
-        return 1;
+        //TODO: Make it account for the reset angle
+        //possible idea for making it account for reset angle: depending on if its right or left then it sees if the travel distance is greater than the distance to the reset angle in that direction.
+        // if its true then it flips the direction
+
+
+        //motor power 1 is clockwise, that means turret spins counterclockwise so invert el direction
+        //https://math.stackexchange.com/questions/1366869/calculating-rotation-direction-between-two-angles
+        //source for this logic
+        double error = turretTarget - currentTurretAngle;
+        if (error < 0)
+            error += 360;
+
+        if (error >= 180)
+        {
+            return -1;
+        }
+        else
+            return 1;
     }
 }
