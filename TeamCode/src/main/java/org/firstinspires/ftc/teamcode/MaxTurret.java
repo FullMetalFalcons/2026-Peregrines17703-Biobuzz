@@ -44,6 +44,15 @@ public class MaxTurret {
         keepAxis();
 
         getTurretAngle(robot, targetAngle);
+
+        if (Math.abs(currentTurretAngle - turretTarget) <= tolerance) //if the error is within the tolerance
+        {
+            turret.setPower(getDirection() * 1); //ts doesnt account for reset angle btw. so dont wire manage if this is still the code
+        }
+        else
+        {
+            turret.setPower(0);
+        }
     }
 
     void keepAxis() //puts the turrets angles on the same angle axis as the pinpoint for easier adding
@@ -51,7 +60,7 @@ public class MaxTurret {
         if (currentTurretAngle >= 360)
         {
             currentTurretAngle -= 360;
-            turretTicks -= (ticksPerDegree * 360);
+            turretTicks -= (ticksPerDegree * 360); //no idea if this does anything but im keeping it
             currentTotalAngle -= 360;
         }
         else if (currentTurretAngle < 0)
@@ -60,7 +69,7 @@ public class MaxTurret {
         }
     }
 
-    void getTurretAngle(Point robot, double targetAngle)
+    void getTurretAngle(Point robot, double targetAngle) //gets where the turret should be relative to the robot (i.e. if the robot is facing 90, the angle to target is 120, this sets the turret target at 30)
     {
         if (robot.getAngle() < targetAngle)
         {
@@ -68,8 +77,14 @@ public class MaxTurret {
         }
         else
         {
-            turretTarget = targetAngle - robot.getAngle() + 360;
+            turretTarget = targetAngle - robot.getAngle() + 360; //turret target is the local rotation the turret needs to be
         }
     }
+    //get target angle and get robot angle. subtract the larger one and thats our value
+
+    double getDirection()
+    {
+        //motor power 1 is clockwise, that means turret spins counterclockwise
+        return 1;
+    }
 }
-//get target angle and get robot angle. subtract the larger one and thats our value
