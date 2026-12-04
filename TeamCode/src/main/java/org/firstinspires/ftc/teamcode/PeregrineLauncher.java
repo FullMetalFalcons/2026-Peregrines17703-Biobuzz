@@ -74,7 +74,7 @@ public class PeregrineLauncher {
     public void update(double distance, Pose robot) {
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
-        turret.loop(20, new Point(robot.x(), robot.y(), robot.heading()));
+        turret.loop(200, new Point(robot.x(), robot.y(), robot.heading()));
         if (robot.y() >= 70) {
             target = new Pose(57, 84);
         }

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -12,10 +14,11 @@ import org.firstinspires.ftc.teamcode.purple.Point;
 import org.firstinspires.ftc.teamcode.purple.TurretDirection;
 
 public class PeregrineTurret {
-    DcMotorEx turret;
+    public DcMotorEx turret;
     double currentAngle, tolerance, lastMotorPosition;
     TurretDirection left, right;
     double turret_p, turret_f;
+    public double distance;
 
     HardwareMap hwMap;
     public PeregrineTurret(HardwareMap hwMap, Point robot) {
@@ -30,6 +33,7 @@ public class PeregrineTurret {
         lastMotorPosition = turret.getCurrentPosition();
         turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(turret_p, 0, 0, turret_f));
+        turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
     public void loop(double targetAngle, Point robot) {
@@ -62,6 +66,8 @@ public class PeregrineTurret {
         double ticksPerRevolution = (74/24) * 384.5; // allegedly 384.5 is the ticks per rev on a 435 (according to gobilda) and 74/24 is gear ratio
         double factor = ticksPerRevolution / 360;
 
+        distance = this.distance;
+
         if (distance * factor > turret.getCurrentPosition()) {
             if (distance >= 0) {
                 //turret.setVelocity(100);
@@ -70,5 +76,6 @@ public class PeregrineTurret {
                 turret.setPower(-0.5*distance/360);
             }
         }
+
     }
 }

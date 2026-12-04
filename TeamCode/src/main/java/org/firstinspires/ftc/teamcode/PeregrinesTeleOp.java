@@ -53,6 +53,7 @@ public class PeregrinesTeleOp extends OpMode {
     HeadingPIDF heading_PIDF;
 
     PeregrineLauncher Launcher = new PeregrineLauncher();
+    MaxTurret maxTurret = new MaxTurret();
 
     @Override
     public void init() {
@@ -74,6 +75,7 @@ public class PeregrinesTeleOp extends OpMode {
         heading_PIDF = new HeadingPIDF(heading_p, 0, heading_d, heading_f);
 
         isBlue = PeregrineAutonomous.isBlueTeam;
+        maxTurret.init(hardwareMap);
     }
 
     @Override
@@ -124,14 +126,14 @@ public class PeregrinesTeleOp extends OpMode {
         }
 
         targetDistance = Math.hypot(tar.getX() - stephenPose.x(), tar.getY() - stephenPose.y());
-        targetHeading = Math.toDegrees(Math.atan2(tar.getY() - follower.pose().y(), tar.getX() - follower.pose().x()));
+        targetHeading = /*Math.toDegrees(Math.atan2(tar.getY() - follower.pose().y(), tar.getX() - follower.pose().x()))*/ 90;
 
-        if (follower.pose().y() >= 75) {
+        /*if (follower.pose().y() >= 75) {
             targetHeading = 270;
         }
         if (follower.pose().y() < 75) {
             targetHeading = 90;
-        }
+        }*/
 
         if (follower.pose().x() >= 50 && follower.pose().x() <= 65) {
             Launcher.lightColor = 0.425;
@@ -170,7 +172,7 @@ public class PeregrinesTeleOp extends OpMode {
             // autoAlignToggle = !autoAlignToggle;
             isFieldCentric = !isFieldCentric;
         }
-        if (gamepad2.dpadUpWasPressed()) {
+        if (gamepad2.dpadUpWasPressed() || gamepad1.dpadUpWasPressed()) {
             autoAlign = !autoAlign;
         }
 
@@ -207,7 +209,7 @@ public class PeregrinesTeleOp extends OpMode {
         heading_PIDF.setCoefficients(new PIDFCoefficients(heading_p, 0, heading_d, heading_f));
         */
 
-
+        maxTurret.update(wyattMunster, 30);
 
         // TELEMETRY
         telemetry.addData("X", stephenPose.x());
@@ -218,6 +220,11 @@ public class PeregrinesTeleOp extends OpMode {
         telemetry.addData("Matchloader Active: ", Launcher.isMatchLoaderActive);
         telemetry.addData("distance", targetDistance);
         telemetry.addData("velocity", PeregrineSystem.currentVelocity);
+        telemetry.addData("robot angle: ", wyattMunster.getAngle());
+        telemetry.addData("turret angle: ", maxTurret.currentTurretAngle);
+        telemetry.addData("turret ticks", maxTurret.turretTicks);
+        telemetry.addData("total turret angle: ", maxTurret.currentTotalAngle);
+        telemetry.addData("turret Target: ", maxTurret.turretTarget);
         /* telemetry.addData("stepSize", "%.4f (X/Y)", stepSizes[stepIndex]);
         //telemetry.addData("P", "%.4f (Dpad U/D)", KestrelLauncherNoTurret.launcher_p);
         //telemetry.addData("F","%.4f (Dpad L/R)", KestrelLauncherNoTurret.launcher_f);
