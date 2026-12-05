@@ -31,11 +31,10 @@ public class PeregrinesTeleOp extends OpMode {
 
     double targetHeading;
     double targetDistance;
-    boolean autoAlign = true;
+    boolean autoAlign = false;
     HeadingPIDF headingPIDF;
 
     boolean isBlue;
-    boolean isSixSeven;
     Point tar;
     public Point RightHive = new Point(58, 58);
     public Point LeftHive = new Point(58, 85);
@@ -61,8 +60,6 @@ public class PeregrinesTeleOp extends OpMode {
         follower.setPose(PeregrineAutonomous.lastPose);
 
         stephenPose = follower.pose();
-
-        isSixSeven = false;
 
         wyattMunster = new Point(stephenPose.x(), stephenPose.y(), stephenPose.heading());
 
@@ -144,15 +141,13 @@ public class PeregrinesTeleOp extends OpMode {
 
         // DRIVING
         if (gamepad2.right_trigger >= 0.2) {
-            Launcher.launchBalls();
+            Launcher.isLaunching = true;
         }
         else if (gamepad2.left_trigger >= 0.2) {
             Launcher.isLaunching = true;
-            isSixSeven = false;
         }
         else {
             Launcher.isLaunching = false;
-            isSixSeven = false;
         }
 
         if (gamepad2.left_bumper) {
@@ -173,7 +168,10 @@ public class PeregrinesTeleOp extends OpMode {
             isFieldCentric = !isFieldCentric;
         }
         if (gamepad2.dpadUpWasPressed() || gamepad1.dpadUpWasPressed()) {
-            autoAlign = !autoAlign;
+            Launcher.yIntercept += 50;
+        }
+        if (gamepad2.dpadDownWasPressed() || gamepad1.dpadDownWasPressed()) {
+            Launcher.yIntercept -= 50;
         }
 
         if (gamepad2.aWasPressed() || gamepad1.aWasPressed()) {
@@ -220,11 +218,12 @@ public class PeregrinesTeleOp extends OpMode {
         telemetry.addData("Matchloader Active: ", Launcher.isMatchLoaderActive);
         telemetry.addData("distance", targetDistance);
         telemetry.addData("velocity", PeregrineSystem.currentVelocity);
-        telemetry.addData("robot angle: ", wyattMunster.getAngle());
-        telemetry.addData("turret angle: ", maxTurret.currentTurretAngle);
-        telemetry.addData("turret ticks", maxTurret.turretTicks);
-        telemetry.addData("total turret angle: ", maxTurret.currentTotalAngle);
-        telemetry.addData("turret Target: ", maxTurret.turretTarget);
+        //telemetry.addData("robot angle: ", wyattMunster.getAngle());
+        //telemetry.addData("turret angle: ", maxTurret.currentTurretAngle);
+        //telemetry.addData("turret ticks", maxTurret.turretTicks);
+        //telemetry.addData("total turret angle: ", maxTurret.currentTotalAngle);
+        //telemetry.addData("turret Target: ", maxTurret.turretTarget);
+        telemetry.addData("max likes boys", Launcher.yIntercept);
         /* telemetry.addData("stepSize", "%.4f (X/Y)", stepSizes[stepIndex]);
         //telemetry.addData("P", "%.4f (Dpad U/D)", KestrelLauncherNoTurret.launcher_p);
         //telemetry.addData("F","%.4f (Dpad L/R)", KestrelLauncherNoTurret.launcher_f);
