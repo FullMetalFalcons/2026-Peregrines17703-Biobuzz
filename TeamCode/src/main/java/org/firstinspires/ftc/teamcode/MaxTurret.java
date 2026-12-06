@@ -21,7 +21,7 @@ public class MaxTurret {
             |
            180
      */
-    public double turretP = 10, turretI, turretD, turretF = 0.005;
+    public double turretP = 0.02, turretI, turretD, turretF = 0.0005;
     public double gearRatio = (double) 74 /24;
     public double ticksPerRev = 384.5;
     public double ticksPerDegree = (gearRatio * ticksPerRev) / 360;
@@ -52,7 +52,17 @@ public class MaxTurret {
 
 
         getTurretAngle(robot, targetAngle);
-        error = normalizeAngle(turretTarget - currentTurretAngle);
+
+        if (turretTarget > 90)
+        {
+            turretTarget -= 360;
+        }
+        else if (turretTarget < -270)
+        {
+            turretTarget += 360;
+        }
+
+        error = turretTarget - currentTurretAngle;
 
 //        if (Math.abs(currentTurretAngle - turretTarget) >= tolerance) //if the error isnt within the tolerance
 //        {
@@ -97,6 +107,11 @@ public class MaxTurret {
         } else {
             return angle;
         }
+    }
+
+    public static double normalizeError(double angle)
+    {
+        return ((angle + 180) % 360 + 360) % 360 - 180;
     }
 
     void getTurretAngle(Point robot, double targetAngle) //gets where the turret should be relative to the robot (i.e. if the robot is facing 90, the angle to target is 120, this sets the turret target at 30)
