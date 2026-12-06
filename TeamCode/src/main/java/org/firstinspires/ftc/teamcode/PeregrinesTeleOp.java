@@ -214,7 +214,7 @@ public class PeregrinesTeleOp extends OpMode {
         telemetry.addData("Y", stephenPose.y());
         telemetry.addData("Field Centric", isFieldCentric);
         telemetry.addData("Heading", Math.toDegrees(stephenPose.heading()));
-        telemetry.addData("wanted heading", targetHeading);
+        //telemetry.addData("wanted heading", targetHeading);
         telemetry.addData("Matchloader Active: ", Launcher.isMatchLoaderActive);
         telemetry.addData("distance", targetDistance);
         telemetry.addData("velocity", PeregrineSystem.currentVelocity);
@@ -223,6 +223,7 @@ public class PeregrinesTeleOp extends OpMode {
         telemetry.addData("turret ticks", maxTurret.turretTicks);
         telemetry.addData("total turret angle: ", maxTurret.currentTotalAngle);
         telemetry.addData("turret Target: ", maxTurret.turretTarget);
+        telemetry.addData("error ", maxTurret.error);
 
         //telemetry.addData("max likes boys", Launcher.yIntercept);
         /* telemetry.addData("stepSize", "%.4f (X/Y)", stepSizes[stepIndex]);
