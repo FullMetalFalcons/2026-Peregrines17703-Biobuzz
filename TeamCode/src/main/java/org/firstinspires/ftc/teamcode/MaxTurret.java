@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.purple.Point;
 
@@ -24,8 +25,9 @@ public class MaxTurret {
     public double ticksPerRev = 384.5;
     public double ticksPerDegree = (gearRatio * ticksPerRev) / 360;
     public double turretTicks;
-    public double tolerance = 0.1;
+    public double tolerance = 1;
     public double turretTarget;
+    public double error;
 
     public void init(HardwareMap hwMap)
     {
@@ -33,6 +35,8 @@ public class MaxTurret {
         turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        /*turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(7, 0, -4, 0.8));*/
     }
 
     public void update(Point robot, double targetAngle)
@@ -44,15 +48,17 @@ public class MaxTurret {
         keepAxis();
 
         getTurretAngle(robot, targetAngle);
+        error = turretTarget - currentTurretAngle;
 
-        if (Math.abs(currentTurretAngle - turretTarget) <= tolerance) //if the error is within the tolerance
-        {
-            turret.setPower(getDirection() * 1); //ts doesnt account for reset angle btw. so dont wire manage if this is still the code
-        }
-        else
-        {
-            turret.setPower(0);
-        }
+//        if (Math.abs(currentTurretAngle - turretTarget) >= tolerance) //if the error isnt within the tolerance
+//        {
+//            turret.setPower(getDirection() * 0.5); //ts doesnt account for reset angle btw. so dont wire manage if this is still the code
+//        }
+//        else
+//        {
+//            turret.setPower(0);
+//        }
+
     }
 
     void keepAxis() //puts the turrets angles on the same angle axis as the pinpoint for easier adding
@@ -66,6 +72,15 @@ public class MaxTurret {
         else if (currentTurretAngle < 0)
         {
             currentTurretAngle += 360;
+        }
+
+        if (currentTotalAngle >= 360)
+        {
+            currentTotalAngle -= 360;
+        }
+        else if (currentTotalAngle < 0)
+        {
+            currentTotalAngle += 360;
         }
     }
 
@@ -92,7 +107,6 @@ public class MaxTurret {
         //motor power 1 is clockwise, that means turret spins counterclockwise so invert el direction
         //https://math.stackexchange.com/questions/1366869/calculating-rotation-direction-between-two-angles
         //source for this logic
-        double error = turretTarget - currentTurretAngle;
         if (error < 0)
             error += 360;
 
@@ -102,5 +116,10 @@ public class MaxTurret {
         }
         else
             return 1;
+    }
+
+    public double getPower()
+    {
+
     }
 }

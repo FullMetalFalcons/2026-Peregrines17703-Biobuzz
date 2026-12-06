@@ -42,8 +42,8 @@ public class PeregrineLauncher {
     public void init(HardwareMap hwMap, Point robot) {
         this.hwMap = hwMap;
 
-        turret = new PeregrineTurret(hwMap, robot);
-        turret.init();
+        //turret = new PeregrineTurret(hwMap, robot);
+        //turret.init();
         flywheel = (DcMotorEx) this.hwMap.dcMotor.get("shooter");
         flywheel.setDirection(DcMotorSimple.Direction.FORWARD);
         flywheel.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -62,7 +62,7 @@ public class PeregrineLauncher {
         matchLoader = (Servo) this.hwMap.servo.get("mll");
 
         light = (Servo) this.hwMap.servo.get("light");
-        gate = (Servo) this.hwMap.servo.get("mll");
+        gate = (Servo) this.hwMap.servo.get("gate");
 
         isMatchLoaderActive = false;
         isGateOpen = false;
@@ -74,7 +74,7 @@ public class PeregrineLauncher {
     public void update(double distance, Pose robot) {
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
-        turret.loop(200, new Point(robot.x(), robot.y(), robot.heading()));
+        //turret.loop(200, new Point(robot.x(), robot.y(), robot.heading()));
         if (robot.y() >= 70) {
             target = new Pose(57, 84);
         }

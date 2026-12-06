@@ -218,12 +218,13 @@ public class PeregrinesTeleOp extends OpMode {
         telemetry.addData("Matchloader Active: ", Launcher.isMatchLoaderActive);
         telemetry.addData("distance", targetDistance);
         telemetry.addData("velocity", PeregrineSystem.currentVelocity);
-        //telemetry.addData("robot angle: ", wyattMunster.getAngle());
-        //telemetry.addData("turret angle: ", maxTurret.currentTurretAngle);
-        //telemetry.addData("turret ticks", maxTurret.turretTicks);
-        //telemetry.addData("total turret angle: ", maxTurret.currentTotalAngle);
-        //telemetry.addData("turret Target: ", maxTurret.turretTarget);
-        telemetry.addData("max likes boys", Launcher.yIntercept);
+        telemetry.addData("robot angle: ", wyattMunster.getAngle());
+        telemetry.addData("turret angle: ", maxTurret.currentTurretAngle);
+        telemetry.addData("turret ticks", maxTurret.turretTicks);
+        telemetry.addData("total turret angle: ", maxTurret.currentTotalAngle);
+        telemetry.addData("turret Target: ", maxTurret.turretTarget);
+
+        //telemetry.addData("max likes boys", Launcher.yIntercept);
         /* telemetry.addData("stepSize", "%.4f (X/Y)", stepSizes[stepIndex]);
         //telemetry.addData("P", "%.4f (Dpad U/D)", KestrelLauncherNoTurret.launcher_p);
         //telemetry.addData("F","%.4f (Dpad L/R)", KestrelLauncherNoTurret.launcher_f);
@@ -234,9 +235,9 @@ public class PeregrinesTeleOp extends OpMode {
         telemetry.addLine();
 
         // UPDATE
-        if (isFieldCentric) {
+        /*if (isFieldCentric) {
             ManualDrive.driveOrHold(follower, powers);
-        }
+        }*/
         stephenPose = follower.pose();
         Launcher.update(targetDistance, stephenPose);
         wyattMunster.update(stephenPose.x(), stephenPose.y(), Math.toDegrees(stephenPose.heading()));
