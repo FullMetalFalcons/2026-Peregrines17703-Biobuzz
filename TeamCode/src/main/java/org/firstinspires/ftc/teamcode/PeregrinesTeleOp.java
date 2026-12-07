@@ -10,10 +10,8 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.old.PeregrineSystem;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.purple.Point;
-import org.firstinspires.ftc.teamcode.tuning.HeadingPIDF;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
@@ -22,34 +20,13 @@ import static com.pedropathing.paths.interpolator.Interpolator.linear;
 @TeleOp (name = "Comp TeleOp")
 public class PeregrinesTeleOp extends OpMode {
     Follower follower;
-
-    //public static PIDFCoefficients headingPIDFCoefficients = new PIDFCoefficients(0,0,0,0);
-    double[] stepSizes = {1.0, 0.1, 0.01, 0.001, 0.0001};
-    int stepIndex;
-
-    //Turret bobGammons = new Turret();
-
-    double targetHeading;
-    double targetDistance;
-    boolean autoAlign = false;
-    HeadingPIDF headingPIDF;
-
-    boolean isBlue;
-    Point tar;
+    Pose stephenPose;
+    Point robotPoint, tar;
+    double targetHeading, targetDistance, headingPower;
+    boolean isBlue, isFieldCentric;
     public Point RightHive = new Point(58, 58);
     public Point LeftHive = new Point(58, 85);
-
-    public static double heading_p = 0.026,
-            heading_d = 0.0025,
-            heading_f = 0.003;
-
-    Boolean isFieldCentric;
     DrivePowers powers;
-    Pose stephenPose;
-    Point wyattMunster;
-
-    double headingPower;
-    HeadingPIDF heading_PIDF;
 
     PeregrineLauncher Launcher = new PeregrineLauncher();
     MaxTurret maxTurret = new MaxTurret();
@@ -61,15 +38,11 @@ public class PeregrinesTeleOp extends OpMode {
 
         stephenPose = follower.pose();
 
-        wyattMunster = new Point(stephenPose.x(), stephenPose.y(), stephenPose.heading());
+        robotPoint = new Point(stephenPose.x(), stephenPose.y(), stephenPose.heading());
 
-        Launcher.init(hardwareMap, wyattMunster);
+        Launcher.init(hardwareMap, robotPoint);
 
         isFieldCentric = false;
-
-        //bobGammons.init(hardwareMap, wyattMunster);
-
-        heading_PIDF = new HeadingPIDF(heading_p, 0, heading_d, heading_f);
 
         isBlue = PeregrineAutonomous.isBlueTeam;
         maxTurret.init(hardwareMap);
@@ -77,69 +50,43 @@ public class PeregrinesTeleOp extends OpMode {
 
     @Override
     public void loop() {
+        /* ================
+         *  UPDATE POSES
+         =============== */
+
         follower.update();
-
-        /* =================
-         * PIDF TUNING CODE
-         ================= */
-
-        /*
-        if (gamepad1.yWasPressed()) {
-            stepIndex = (stepIndex +1) % stepSizes.length;
-        }
-        if (gamepad1.dpadUpWasPressed()) {
-            heading_p += stepSizes[stepIndex];
-        }
-        if (gamepad1.dpadDownWasPressed()) {
-            heading_p -= stepSizes[stepIndex];
-        }
-        if (gamepad1.dpadRightWasPressed()) {
-            heading_d += stepSizes[stepIndex];
-        }
-        if (gamepad1.dpadLeftWasPressed()) {
-            heading_d -= stepSizes[stepIndex];
-        }
-        */
+        stephenPose = follower.pose();
+        robotPoint.update(follower.pose().x(), follower.pose().y(), follower.pose().heading());
 
         /* ====================
          * ADJUST VELOCITY CODE
          =====================*/
 
-        /*
-        if (gamepad1.dpadUpWasPressed()) {
-            PeregrineSystem.yIntercept += 25;
+        if (gamepad2.dpadUpWasPressed()) {
+            Launcher.yIntercept += 25;
         }
-        if (gamepad1.dpadDownWasPressed()) {
-            PeregrineSystem.yIntercept -= 25;
+        if (gamepad2.dpadDownWasPressed()) {
+            Launcher.yIntercept -= 25;
          }
-         */
-
-
-        if (stephenPose.y() >= 75) {
-            tar = RightHive;
-        }
-        else if (stephenPose.y() < 75) {
-            tar = LeftHive;
-        }
 
         targetDistance = Math.hypot(tar.getX() - stephenPose.x(), tar.getY() - stephenPose.y());
-        targetHeading = /*Math.toDegrees(Math.atan2(tar.getY() - follower.pose().y(), tar.getX() - follower.pose().x()))*/ 90;
 
-        /*if (follower.pose().y() >= 75) {
-            targetHeading = 270;
-        }
-        if (follower.pose().y() < 75) {
-            targetHeading = 90;
-        }*/
 
-        if (follower.pose().x() >= 50 && follower.pose().x() <= 65) {
+        /* ===================
+         *  LIGHT COLOR CODE
+         ================== */
+
+        if (follower.pose().x() >= 46 && follower.pose().x() <= 70) {
             Launcher.lightColor = 0.425;
         }
         else {
             Launcher.lightColor = 0.7;
         }
 
-        // DRIVING
+        /* ===================
+         *  CONTROL LAUNCHER
+         ================== */
+
         if (gamepad2.right_trigger >= 0.2) {
             Launcher.isLaunching = true;
         }
@@ -149,6 +96,10 @@ public class PeregrinesTeleOp extends OpMode {
         else {
             Launcher.isLaunching = false;
         }
+
+        /* ===================
+         *  CONTROL INTAKE
+         ================== */
 
         if (gamepad2.left_bumper) {
             Launcher.isIntaking = true;
@@ -163,20 +114,25 @@ public class PeregrinesTeleOp extends OpMode {
             Launcher.isIntakingBackwards = false;
         }
 
-        if (gamepad2.backWasPressed() || gamepad1.backWasPressed()) {
-            // autoAlignToggle = !autoAlignToggle;
+        /* ===================
+         *  SETTINGS CODE
+         ================== */
+
+        if (gamepad2.backWasPressed() || gamepad1.backWasPressed()) { // Field Centric
             isFieldCentric = !isFieldCentric;
         }
-        if (gamepad2.dpadUpWasPressed() || gamepad1.dpadUpWasPressed()) {
-            Launcher.yIntercept += 50;
-        }
-        if (gamepad2.dpadDownWasPressed() || gamepad1.dpadDownWasPressed()) {
-            Launcher.yIntercept -= 50;
-        }
+
+        /* ======================
+         *  MATCH LOADER CONTROL
+         ===================== */
 
         if (gamepad2.aWasPressed() || gamepad1.aWasPressed()) {
             Launcher.isMatchLoaderActive = !Launcher.isMatchLoaderActive;
         }
+
+        /* =============
+         *  DRIVE CODE
+         ============ */
 
         headingPower = gamepad1.right_stick_x;
 
@@ -184,7 +140,7 @@ public class PeregrinesTeleOp extends OpMode {
             powers = ManualDrive.fieldCentric(
                     -gamepad1.left_stick_y,
                     -gamepad1.left_stick_x,
-                    autoAlign ? heading_PIDF.calculate(PeregrineSystem.determineRotationDirection(Math.toDegrees(stephenPose.heading()), targetHeading)) : headingPower,
+                    headingPower,
                     follower.pose().heading()
             );
         }
@@ -192,60 +148,49 @@ public class PeregrinesTeleOp extends OpMode {
             follower.manual(
                     -gamepad1.left_stick_y,
                     -gamepad1.left_stick_x,
-                    autoAlign ? heading_PIDF.calculate(PeregrineSystem.determineRotationDirection(Math.toDegrees(stephenPose.heading()), targetHeading)) : -gamepad1.right_stick_x
+                    -gamepad1.right_stick_x
             );
         }
 
-        /*
-        if (gamepad1.dpadUpWasPressed()) {
-            PeregrineSystem.launcher_f *= 10;
-        }
-        if (gamepad1.dpadDownWasPressed()) {
-            PeregrineSystem.launcher_f /= 10;
-        }
+        /* ====================
+         *  TURRET CONTROLLER
+         =================== */
 
-        heading_PIDF.setCoefficients(new PIDFCoefficients(heading_p, 0, heading_d, heading_f));
-        */
+        targetHeading = robotPoint.getY() >= 70 ?
+                Math.toDegrees(Math.atan2(
+                        RightHive.getY() - robotPoint.getY(),
+                        RightHive.getX() - robotPoint.getX()))
+                :
+                Math.toDegrees(Math.atan2(
+                        LeftHive.getY() - robotPoint.getY(),
+                        LeftHive.getX() - robotPoint.getX()
+        ));
 
-        maxTurret.update(wyattMunster, 30);
+        maxTurret.update(robotPoint, targetHeading); // YOU USED PURPLELIB!!!
 
-        // TELEMETRY
+        /* ==================
+         *  TELEMETRY DATA
+         ================= */
         telemetry.addData("X", stephenPose.x());
         telemetry.addData("Y", stephenPose.y());
         telemetry.addData("Field Centric", isFieldCentric);
         telemetry.addData("Heading", Math.toDegrees(stephenPose.heading()));
-        //telemetry.addData("wanted heading", targetHeading);
         telemetry.addData("Matchloader Active: ", Launcher.isMatchLoaderActive);
         telemetry.addData("distance", targetDistance);
-        telemetry.addData("velocity", PeregrineSystem.currentVelocity);
-        telemetry.addData("robot angle: ", wyattMunster.getAngle());
-        telemetry.addData("turret angle: ", maxTurret.currentTurretAngle);
+        telemetry.addData("robot angle", robotPoint.getAngle());
+        telemetry.addData("turret angle", maxTurret.currentTurretAngle);
         telemetry.addData("turret ticks", maxTurret.turretTicks);
         telemetry.addData("total turret angle: ", maxTurret.currentTotalAngle);
-        telemetry.addData("turret Target: ", maxTurret.turretTarget);
+        telemetry.addData("turret Target", maxTurret.turretTarget);
         telemetry.addData("error ", maxTurret.error);
-
-        //telemetry.addData("max likes boys", Launcher.yIntercept);
-        /* telemetry.addData("stepSize", "%.4f (X/Y)", stepSizes[stepIndex]);
-        //telemetry.addData("P", "%.4f (Dpad U/D)", KestrelLauncherNoTurret.launcher_p);
-        //telemetry.addData("F","%.4f (Dpad L/R)", KestrelLauncherNoTurret.launcher_f);
-        telemetry.addData("P", "%.4f (Dpad U/D)", heading_p);
-        telemetry.addData("D","%.4f (Dpad L/R)", heading_d);
-        telemetry.addData("F", "%.4f (Dpad U/D)", heading_f);
-        telemetry.addData("pidf", "%.4f, %.4f,%.4f,%.4f",heading_PIDF.kP, heading_PIDF.kI,heading_PIDF.kD,heading_PIDF.kF); */
         telemetry.addLine();
 
         // UPDATE
-        /*if (isFieldCentric) {
+        if (isFieldCentric) {
             ManualDrive.driveOrHold(follower, powers);
-        }*/
-        stephenPose = follower.pose();
-        Launcher.update(targetDistance, stephenPose);
-        wyattMunster.update(stephenPose.x(), stephenPose.y(), Math.toDegrees(stephenPose.heading()));
+        }
 
+        Launcher.update(targetDistance, stephenPose);
         telemetry.update();
     }
-
-    // Any additional methods go here
-
 }

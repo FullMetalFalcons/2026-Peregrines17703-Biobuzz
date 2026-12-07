@@ -29,6 +29,8 @@ public class MaxTurret {
     public double tolerance = 1;
     public double turretTarget;
     public double error;
+
+    public static boolean isMoving;
     HeadingPIDF headingPIDF;
 
     public void init(HardwareMap hwMap)
@@ -40,6 +42,7 @@ public class MaxTurret {
         /*turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(7, 0, -4, 0.8));*/
         headingPIDF = new HeadingPIDF(turretP,turretI,turretD,turretF);
+        isMoving = false;
     }
 
     public void update(Point robot, double targetAngle)
@@ -72,6 +75,8 @@ public class MaxTurret {
 //        {
 //            turret.setPower(0);
 //        }
+
+        isMoving = Math.abs(error) >= tolerance;
 
         turret.setPower(headingPIDF.calculate(error));
     }

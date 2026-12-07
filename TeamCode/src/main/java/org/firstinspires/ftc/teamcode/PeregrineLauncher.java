@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.purple.Point;
 
@@ -24,9 +23,7 @@ public class PeregrineLauncher {
     public double yIntercept = 1069.38963;
 
     public boolean isGateOpen;
-    public PeregrineTurret turret;
-
-    private boolean isBusy;
+    public boolean isBusy;
 
     HardwareMap hwMap;
 
@@ -86,7 +83,7 @@ public class PeregrineLauncher {
             double targetVelocity = (0.0781046 * distance) + 1069.38963;
             flywheel.setVelocity(targetVelocity);
             isBusy = true;
-            if (flywheel.getVelocity() > targetVelocity - 50) {
+            if (flywheel.getVelocity() > targetVelocity - 50 && !MaxTurret.isMoving) {
                 isGateOpen = true;
                 isIntaking = true;
             }

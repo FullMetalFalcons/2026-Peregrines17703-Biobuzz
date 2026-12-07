@@ -9,7 +9,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.old.PeregrineSystem;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.purple.Point;
 import org.firstinspires.ftc.teamcode.purple.Route;
@@ -41,8 +40,10 @@ public class PeregrineAutonomous extends OpMode {
     boolean isLeft = true;
     boolean hasPollen = false;
 
+    Point robot;
+
     //Turret turret;
-    PeregrineSystem sys;
+    PeregrineLauncher sys;
 
     ElapsedTime timer = new ElapsedTime();
 
@@ -57,7 +58,7 @@ public class PeregrineAutonomous extends OpMode {
         blocks = viewer.blocks();
         loc = new Point(follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading()));
         //turret.init(hardwareMap, loc);
-        sys.init(hardwareMap);
+        sys.init(hardwareMap, robot);
     }
 
     public void init_loop() {
@@ -92,15 +93,14 @@ public class PeregrineAutonomous extends OpMode {
                 if (!follower.isBusy()) {
                     if (timer.seconds() <= 5) {
                         curState = 4;
-                        sys.setLauncher(0.0);
-                        sys.setIntake(0.0);
+                        sys.isLaunching= false;
+                        sys.isIntaking = false;
                     } else {
                         if (isInView(blocks)) {
-                            sys.setLauncher(1.0);
-                            sys.setIntake(1.0);
+                            sys.isLaunching = true;
                             waitMs(2000);
-                            sys.setLauncher(0.0);
-                            sys.setIntake(0.0);
+                            sys.isLaunching = false;
+                            sys.isIntaking = false;
                             curState = 3;
                         }
                         else {
@@ -114,23 +114,23 @@ public class PeregrineAutonomous extends OpMode {
                     }
                 }
             case 3: // FIND ROUTE AND RUN THAT ROUTE CASE!
-                if (!sys.isBusy() && !follower.isBusy()) {
+                if (!sys.isBusy && !follower.isBusy()) {
                     if (!hasPollen) {
                         if (isLeft) {
                             if (presetPollen[0] == true) {
-                                sys.setIntake(1.0);
+                                sys.isIntaking = true;
                                 previousPath = PeregrinePaths.leftShootToGarden;
                                 presetPollen[0] = false;
                                 hasPollen = true;
                                 follower.follow(PeregrinePaths.leftShootToGarden.getPath());
                             } else if (presetPollen[1] == true) {
-                                sys.setIntake(1.0);
+                                sys.isIntaking = true;
                                 previousPath = PeregrinePaths.leftShootToSouthFlower;
                                 presetPollen[1] = false;
                                 hasPollen = true;
                                 follower.follow(PeregrinePaths.leftShootToSouthFlower.getPath());
                             } else if (presetPollen[2] == true) {
-                                sys.setIntake(1.0);
+                                sys.isIntaking = true;
                                 previousPath = PeregrinePaths.leftShootToWestFlower;
                                 presetPollen[2] = false;
                                 follower.follow(PeregrinePaths.leftShootToWestFlower.getPath());
@@ -141,13 +141,13 @@ public class PeregrineAutonomous extends OpMode {
 
                         if (!isLeft) {
                             if (presetPollen[1] == true) {
-                                sys.setIntake(1.0);
+                                sys.isIntaking = true;
                                 previousPath = PeregrinePaths.rightShootToSouthFlower;
                                 presetPollen[1] = false;
                                 hasPollen = true;
                                 follower.follow(PeregrinePaths.rightShootToSouthFlower.getPath());
                             } else if (presetPollen[2] == true) {
-                                sys.setIntake(1.0);
+                                sys.isIntaking = true;
                                 previousPath = PeregrinePaths.rightShootToWestFlower;
                                 presetPollen[2] = false;
                                 follower.follow(PeregrinePaths.rightShootToWestFlower.getPath());
@@ -157,15 +157,15 @@ public class PeregrineAutonomous extends OpMode {
                         }
                     }
                     if (hasPollen) {
-                        sys.setIntake(0.0);
-                        sys.setLauncher(0.0);
+                        sys.isIntaking = false;
+                        sys.isLaunching = false;
                         follower.follow(previousPath.getReversePath());
                         curState = 2;
                     }
                 }
                 break;
             case 4:
-                if (!follower.isBusy() && !sys.isBusy()) {
+                if (!follower.isBusy() && !sys.isBusy) {
                     if (isLeft) {
                         if (whichSideToParkOnCausePeopleSuck) {
                             follower.follow(PeregrinePaths.leftShootToEastPark.getPath());
