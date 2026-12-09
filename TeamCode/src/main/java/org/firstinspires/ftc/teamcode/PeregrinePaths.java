@@ -12,6 +12,8 @@ public class PeregrinePaths {
 
     public static final PoseFactory p = PoseFactory.degrees();
 
+    public static Pose lastPose;
+
     // Poses
     public static final Pose startPose = p.of(30, 7, 90);
     public static final Pose rightShoot = p.of(57, 35, 180);

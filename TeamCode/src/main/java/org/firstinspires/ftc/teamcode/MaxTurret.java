@@ -36,11 +36,10 @@ public class MaxTurret {
     public void init(HardwareMap hwMap)
     {
         turret = (DcMotorEx) hwMap.dcMotor.get("turret");
-        turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        /*turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(7, 0, -4, 0.8));*/
+        turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(7, 0, -4, 0.8));
         headingPIDF = new HeadingPIDF(turretP,turretI,turretD,turretF);
         isMoving = false;
     }

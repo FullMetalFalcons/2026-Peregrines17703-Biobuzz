@@ -1,25 +1,18 @@
-package org.firstinspires.ftc.teamcode.tuning;
-
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.HardwareMap;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-// throw some ahh Rhys Noyes
 @TeleOp (name = "HuskyLens Tester")
 public class RhysNoyes extends OpMode {
     HuskyLens.Block[] blocks;
     HuskyLens FlockCamera;
 
-    public void init(HardwareMap hwMap) {
-        FlockCamera = hwMap.get(HuskyLens.class, "FlockCamera");
-    }
-
     @Override
     public void init() {
-
+        FlockCamera = (HuskyLens) hardwareMap.get(HuskyLens.class, "FlockCamera");
     }
 
     public void loop() {

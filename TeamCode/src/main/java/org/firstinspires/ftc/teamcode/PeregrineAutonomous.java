@@ -58,7 +58,7 @@ public class PeregrineAutonomous extends OpMode {
         blocks = viewer.blocks();
         loc = new Point(follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading()));
         //turret.init(hardwareMap, loc);
-        sys.init(hardwareMap, robot);
+        sys.init(hardwareMap);
     }
 
     public void init_loop() {

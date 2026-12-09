@@ -11,32 +11,20 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.purple.Point;
 
 public class PeregrineLauncher {
-    public boolean isLaunching;
-    public boolean isIntaking;
+    public boolean isLaunching, isIntaking, isIntakingBackwards, isMatchLoaderActive, isGateOpen, isBusy;
     public double lightColor = 0.7;
-    public boolean isMatchLoaderActive;
-    public boolean isIntakingBackwards;
-
     Pose target;
-    private double wantedVelocity;
-    private double currentVelocity;
     public double yIntercept = 1069.38963;
-
-    public boolean isGateOpen;
-    public boolean isBusy;
-
     HardwareMap hwMap;
-
     Servo gate, matchLoader, light;
     DcMotorEx flywheel, intake;
     public static double launcher_p = 51.12, launcher_f = 14.587;
 
     public PeregrineLauncher() {
-        //turret = new PeregrineTurret(hwMap, robot);
         isBusy = false;
     }
 
-    public void init(HardwareMap hwMap, Point robot) {
+    public void init(HardwareMap hwMap) {
         this.hwMap = hwMap;
 
         //turret = new PeregrineTurret(hwMap, robot);
