@@ -21,7 +21,7 @@ public class MaxTurret {
             |
            180
      */
-    public double turretP = 0.02, turretI, turretD, turretF = 0.0005;
+    public double turretP = 0.02, turretI = 0, turretD, turretF = 0.0005;
     public double gearRatio = (double) 74 /24;
     public double ticksPerRev = 384.5;
     public double ticksPerDegree = (gearRatio * ticksPerRev) / 360;
@@ -29,19 +29,19 @@ public class MaxTurret {
     public double tolerance = 1;
     public double turretTarget;
     public double error;
-
-    public static boolean isMoving;
     HeadingPIDF headingPIDF;
+
+    public static boolean isMoving = false;
 
     public void init(HardwareMap hwMap)
     {
         turret = (DcMotorEx) hwMap.dcMotor.get("turret");
+        turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(7, 0, -4, 0.8));
+        /*turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(7, 0, -4, 0.8));*/
         headingPIDF = new HeadingPIDF(turretP,turretI,turretD,turretF);
-        isMoving = false;
     }
 
     public void update(Point robot, double targetAngle)
@@ -75,7 +75,12 @@ public class MaxTurret {
 //            turret.setPower(0);
 //        }
 
-        isMoving = Math.abs(error) >= tolerance;
+        if (error >= tolerance) {
+            isMoving = true;
+        }
+        else {
+            isMoving = false;
+        }
 
         turret.setPower(headingPIDF.calculate(error));
     }
@@ -120,7 +125,7 @@ public class MaxTurret {
 
     void getTurretAngle(Point robot, double targetAngle) //gets where the turret should be relative to the robot (i.e. if the robot is facing 90, the angle to target is 120, this sets the turret target at 30)
     {
-        turretTarget = normalizeAngle(targetAngle - robot.getAngle());
+        turretTarget = normalizeAngle(targetAngle - Math.toDegrees(robot.getAngle()));
     }
     //get target angle and get robot angle. subtract the larger one and thats our value
 

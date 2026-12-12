@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.purple.Point;
 public class PeregrineLauncher {
     public boolean isLaunching, isIntaking, isIntakingBackwards, isMatchLoaderActive, isGateOpen, isBusy;
     public double lightColor = 0.7;
+    public static double servoOpenPositionCauseISaidSo = 0.7;
     Pose target;
     public double yIntercept = 1069.38963;
     HardwareMap hwMap;
@@ -35,8 +36,8 @@ public class PeregrineLauncher {
         flywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        /*motorLaunch.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(launcher_p, 0, 0, launcher_f));*/
+        flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
 
         intake = (DcMotorEx) this.hwMap.dcMotor.get("intake");
         intake.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -51,9 +52,6 @@ public class PeregrineLauncher {
 
         isMatchLoaderActive = false;
         isGateOpen = false;
-
-        gate.setPosition(1.0);
-        matchLoader.setPosition(0.5);
     }
 
     public void update(double distance, Pose robot) {
@@ -69,9 +67,9 @@ public class PeregrineLauncher {
 
         if (isLaunching) {
             double targetVelocity = (0.0781046 * distance) + 1069.38963;
-            flywheel.setVelocity(targetVelocity);
+            flywheel.setVelocity(1.035*targetVelocity);
             isBusy = true;
-            if (flywheel.getVelocity() > targetVelocity - 50 && !MaxTurret.isMoving) {
+            if (flywheel.getVelocity() > targetVelocity - 7 && !MaxTurret.isMoving) {
                 isGateOpen = true;
                 isIntaking = true;
             }
@@ -83,29 +81,28 @@ public class PeregrineLauncher {
         else {
             flywheel.setVelocity(0);
             isGateOpen = false;
-            isIntaking = false;
             isBusy = false;
         }
 
         if (isIntaking) {
-            intake.setPower(1);
+            intake.setPower(-0.95);
         }
         else if (isIntakingBackwards) {
-            intake.setPower(-1);
+            intake.setPower(1);
         }
         else {
             intake.setPower(0);
         }
 
         if (isMatchLoaderActive) {
-            matchLoader.setPosition(0.5);
+            matchLoader.setPosition(0.45);
         }
         else {
             matchLoader.setPosition(0.0);
         }
 
         if (isGateOpen) {
-            gate.setPosition(0.7);
+            gate.setPosition(servoOpenPositionCauseISaidSo);
         }
         else {
             gate.setPosition(1.0);
@@ -113,5 +110,27 @@ public class PeregrineLauncher {
 
         light.setPosition(lightColor);
 
+    }
+
+    public static double determineRotationDirection(double current, double target) {
+        double clockwiseDegrees;
+        double counterclockwiseDegrees;
+
+        // Determine the larger of the two headings
+        if (target > current) {
+            counterclockwiseDegrees = target - current;
+            clockwiseDegrees = 360 - counterclockwiseDegrees;
+        }
+        else {
+            clockwiseDegrees = current - target;
+            counterclockwiseDegrees = 360 - clockwiseDegrees;
+        }
+
+        if (clockwiseDegrees < counterclockwiseDegrees) {
+            return -clockwiseDegrees;
+        }
+        else {
+            return counterclockwiseDegrees;
+        }
     }
 }

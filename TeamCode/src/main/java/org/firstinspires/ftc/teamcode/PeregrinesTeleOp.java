@@ -22,8 +22,8 @@ public class PeregrinesTeleOp extends OpMode {
     Point robotPoint, tar;
     double targetHeading, targetDistance, headingPower;
     boolean isBlue, isFieldCentric;
-    public static final Point RightHive = new Point(58, 58);
-    public static final Point LeftHive = new Point(58, 85);
+    public static final Point RightHive = new Point(56, 57);
+    public static final Point LeftHive = new Point(56, 85);
     DrivePowers powers;
 
     MaxTurret turret = new MaxTurret();
@@ -57,12 +57,19 @@ public class PeregrinesTeleOp extends OpMode {
          * ADJUST VELOCITY CODE
          =====================*/
 
+
         if (gamepad2.dpadUpWasPressed()) {
-            PeregrineConfiguration.launcher.yIntercept += 25;
+            PeregrineConfiguration.launcher.yIntercept += 500;
+            //PeregrineLauncher.servoOpenPositionCauseISaidSo += 0.1;
         }
         if (gamepad2.dpadDownWasPressed()) {
-            PeregrineConfiguration.launcher.yIntercept -= 25;
-         }
+            PeregrineConfiguration.launcher.yIntercept -= 500;
+            //PeregrineLauncher.servoOpenPositionCauseISaidSo -= 0.1;
+        }
+
+        if (gamepad2.yWasPressed()) {
+            PeregrineConfiguration.launcher.isMatchLoaderActive = !PeregrineConfiguration.launcher.isMatchLoaderActive;
+        }
 
         if (robotPoint.getY() >= 75) {
             tar = RightHive;
@@ -103,17 +110,20 @@ public class PeregrinesTeleOp extends OpMode {
          *  CONTROL INTAKE
          ================== */
 
+
         if (gamepad2.left_bumper) {
-            PeregrineConfiguration.launcher.isIntaking = true;
-            PeregrineConfiguration.launcher.isIntakingBackwards = false;
-        }
-        else if (gamepad2.right_bumper) {
-            PeregrineConfiguration.launcher.isIntakingBackwards = true;
             PeregrineConfiguration.launcher.isIntaking = false;
+            PeregrineConfiguration.launcher.isIntakingBackwards = true;
+        }
+
+
+        if (gamepad2.right_bumper || gamepad1.right_bumper) {
+            PeregrineConfiguration.launcher.isIntaking = true;
+            //PeregrineConfiguration.launcher.isIntakingBackwards = false;
         }
         else {
             PeregrineConfiguration.launcher.isIntaking = false;
-            PeregrineConfiguration.launcher.isIntakingBackwards = false;
+            //PeregrineConfiguration.launcher.isIntakingBackwards = false;
         }
 
         /* ===================
@@ -157,8 +167,9 @@ public class PeregrinesTeleOp extends OpMode {
         /* ====================
          *  TURRET CONTROLLER
          =================== */
+        /*
 
-        targetHeading = robotPoint.getY() >= 70 ?
+        targetHeading = robotPoint.getY() <= 75 ?
                 Math.toDegrees(Math.atan2(
                         RightHive.getY() - robotPoint.getY(),
                         RightHive.getX() - robotPoint.getX()))
@@ -167,6 +178,10 @@ public class PeregrinesTeleOp extends OpMode {
                         LeftHive.getY() - robotPoint.getY(),
                         LeftHive.getX() - robotPoint.getX()
         ));
+         */
+
+        // TODO: TESTING CHANGING AIMING POINT TO CENTER OF HIVE
+        targetHeading = Math.toDegrees(Math.atan2(71 - robotPoint.getY(), 56 - robotPoint.getX()));
 
         turret.update(robotPoint, targetHeading); // YOU USED PURPLELIB!!!
 
@@ -179,13 +194,14 @@ public class PeregrinesTeleOp extends OpMode {
         telemetry.addData("Heading", Math.toDegrees(stephenPose.heading()));
         telemetry.addData("Matchloader Active: ", PeregrineConfiguration.launcher.isMatchLoaderActive);
         telemetry.addData("distance", targetDistance);
-        telemetry.addData("robot angle", robotPoint.getAngle());
+        telemetry.addData("robot angle", Math.toDegrees(robotPoint.getAngle()));
         telemetry.addData("turret angle", turret.currentTurretAngle);
         telemetry.addData("turret ticks", turret.turretTicks);
         telemetry.addData("total turret angle: ", turret.currentTotalAngle);
         telemetry.addData("turret Target", turret.turretTarget);
         telemetry.addData("error ", turret.error);
         telemetry.addData("target", targetHeading);
+        telemetry.addData("servo", PeregrineLauncher.servoOpenPositionCauseISaidSo);
         telemetry.addLine();
 
         // UPDATE
