@@ -112,18 +112,16 @@ public class PeregrinesTeleOp extends OpMode {
 
 
         if (gamepad2.left_bumper) {
-            PeregrineConfiguration.launcher.isIntaking = false;
+            PeregrineConfiguration.launcher.isIntaking = true;
             PeregrineConfiguration.launcher.isIntakingBackwards = true;
         }
-
-
-        if (gamepad2.right_bumper || gamepad1.right_bumper) {
+        else if (gamepad2.right_bumper || gamepad1.right_bumper) {
             PeregrineConfiguration.launcher.isIntaking = true;
-            //PeregrineConfiguration.launcher.isIntakingBackwards = false;
+            PeregrineConfiguration.launcher.isIntakingBackwards = false;
         }
         else {
             PeregrineConfiguration.launcher.isIntaking = false;
-            //PeregrineConfiguration.launcher.isIntakingBackwards = false;
+            PeregrineConfiguration.launcher.isIntakingBackwards = false;
         }
 
         /* ===================

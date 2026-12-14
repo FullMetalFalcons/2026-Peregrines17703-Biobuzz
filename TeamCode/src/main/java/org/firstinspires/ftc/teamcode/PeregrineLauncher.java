@@ -19,7 +19,7 @@ public class PeregrineLauncher {
     HardwareMap hwMap;
     Servo gate, matchLoader, light;
     DcMotorEx flywheel, intake;
-    public static double launcher_p = 51.12, launcher_f = 14.587;
+    public static double launcher_p = /*51.128*/ 290, launcher_f = /*14.587*/ 15.69;
 
     public PeregrineLauncher() {
         isBusy = false;
@@ -84,10 +84,11 @@ public class PeregrineLauncher {
             isBusy = false;
         }
 
-        if (isIntaking) {
+        if (isIntaking && !isIntakingBackwards) {
             intake.setPower(-0.95);
         }
-        else if (isIntakingBackwards) {
+
+        else if (isIntakingBackwards && isIntaking) {
             intake.setPower(1);
         }
         else {

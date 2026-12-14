@@ -21,7 +21,7 @@ public class MaxTurret {
             |
            180
      */
-    public double turretP = 0.02, turretI = 0, turretD, turretF = 0.0005;
+    public double turretP = 0.05, turretI = 0, turretD = 0.0004, turretF = 0.0005;
     public double gearRatio = (double) 74 /24;
     public double ticksPerRev = 384.5;
     public double ticksPerDegree = (gearRatio * ticksPerRev) / 360;
