@@ -188,6 +188,8 @@ public class PeregrinesTeleOp extends OpMode {
          ================= */
         telemetry.addData("X", stephenPose.x());
         telemetry.addData("Y", stephenPose.y());
+        telemetry.addData("launcher vel: ", PeregrineConfiguration.launcher.flywheel.getVelocity());
+        telemetry.addData("target launcher vel: ", PeregrineConfiguration.launcher.targetVelocity);
         telemetry.addData("Field Centric", isFieldCentric);
         telemetry.addData("Heading", Math.toDegrees(stephenPose.heading()));
         telemetry.addData("Matchloader Active: ", PeregrineConfiguration.launcher.isMatchLoaderActive);

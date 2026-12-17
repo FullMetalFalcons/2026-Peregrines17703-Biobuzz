@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -19,8 +21,9 @@ public class PeregrineLauncher {
     boolean launching = false;
     HardwareMap hwMap;
     Servo gate, matchLoader, light;
-    DcMotorEx flywheel, intake;
-    public static double launcher_p = 51.12, launcher_f = 14.587;
+    public DcMotorEx flywheel, intake;
+    public double targetVelocity;
+    public static double launcher_p = 200, launcher_f = 15.587;
 
     public PeregrineLauncher() {
         isBusy = false;
@@ -67,10 +70,10 @@ public class PeregrineLauncher {
         }
 
         if (isLaunching) {
-            double targetVelocity = (0.0781046 * distance) + 1069.38963;
+            targetVelocity = (0.0781046 * distance) + 1069.38963;
             flywheel.setVelocity(1.035*targetVelocity);
             isBusy = true;
-            launching = (flywheel.getVelocity() > targetVelocity - 7 && !launching);
+            launching = (flywheel.getVelocity() > targetVelocity - 15 && !launching);
             if (launching && !MaxTurret.isMoving) {
                 isIntaking = true;
             }
@@ -86,7 +89,7 @@ public class PeregrineLauncher {
         }
 
         if (isIntaking) {
-            intake.setPower(-0.95);
+            intake.setPower(-1);
         }
         else if (isIntakingBackwards) {
             intake.setPower(1);
