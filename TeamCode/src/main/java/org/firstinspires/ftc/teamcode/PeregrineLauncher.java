@@ -16,10 +16,11 @@ public class PeregrineLauncher {
     public static double servoOpenPositionCauseISaidSo = 0.7;
     Pose target;
     public double yIntercept = 1069.38963;
+    boolean launching = false;
     HardwareMap hwMap;
     Servo gate, matchLoader, light;
     DcMotorEx flywheel, intake;
-    public static double launcher_p = /*51.128*/ 290, launcher_f = /*14.587*/ 15.69;
+    public static double launcher_p = 51.12, launcher_f = 14.587;
 
     public PeregrineLauncher() {
         isBusy = false;
@@ -69,12 +70,11 @@ public class PeregrineLauncher {
             double targetVelocity = (0.0781046 * distance) + 1069.38963;
             flywheel.setVelocity(1.035*targetVelocity);
             isBusy = true;
-            if (flywheel.getVelocity() > targetVelocity - 7 && !MaxTurret.isMoving) {
-                isGateOpen = true;
+            launching = (flywheel.getVelocity() > targetVelocity - 7 && !launching);
+            if (launching && !MaxTurret.isMoving) {
                 isIntaking = true;
             }
             else {
-                isGateOpen = false;
                 isIntaking = false;
             }
         }
@@ -82,13 +82,13 @@ public class PeregrineLauncher {
             flywheel.setVelocity(0);
             isGateOpen = false;
             isBusy = false;
+            launching = false;
         }
 
-        if (isIntaking && !isIntakingBackwards) {
+        if (isIntaking) {
             intake.setPower(-0.95);
         }
-
-        else if (isIntakingBackwards && isIntaking) {
+        else if (isIntakingBackwards) {
             intake.setPower(1);
         }
         else {

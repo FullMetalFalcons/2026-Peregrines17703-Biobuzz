@@ -9,7 +9,8 @@ public class PeregrineConfiguration extends OpMode {
     public static MaxTurret turret = new MaxTurret();
     public static PeregrineLauncher launcher = new PeregrineLauncher();
     public static boolean isBlueTeam = false;
-    public static Pose endPose = TwoTip.startPose;
+    public static Pose endPose;
+    public int pathState;
 
     @Override
     public void init() {

@@ -95,6 +95,7 @@ public class OneTip extends OpMode {
 
     @Override
     public void stop() {
+
         PeregrineConfiguration.endPose = follower.pose();
         follower.stop();
         PeregrineConfiguration.launcher.isLaunching = false;
