@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.purple.Point;
 import org.firstinspires.ftc.teamcode.purple.Route;
 
-@Autonomous(name="(!) One Tip")
+@Autonomous(name = "(!) One Tip")
 public class OneTip extends OpMode {
 
     Follower follower;
@@ -19,10 +19,14 @@ public class OneTip extends OpMode {
 
     public static final PoseFactory p = PoseFactory.degrees();
     public static final Pose startPose = p.of(30, 7, 90);
-    public static final Pose rightShoot = p.of(53.868, 12.57, 90);
+    public static final Pose rightShoot = p.of(53.868, 15.57, 90);
     public static final Pose parkoControlo = p.of(20, 12, 0);
     public static final Pose el_parko = p.of(8, 90, 0);
     ElapsedTime timer;
+
+    Point beepboop;
+
+    MaxTurret turret = new MaxTurret();
 
 
     public static Route startToShoot, shootToPark;
@@ -40,6 +44,8 @@ public class OneTip extends OpMode {
         follower.setPose(startPose);
         timer = new ElapsedTime();
 
+        turret.init(hardwareMap);
+
         tar = new Point(56, 71);
     }
 
@@ -55,6 +61,7 @@ public class OneTip extends OpMode {
         shootToPark = new Route(rightShoot, parkoControlo, el_parko);
         pathState = 1;
     }
+
     @Override
     public void loop() {
         follower.update();
@@ -62,7 +69,14 @@ public class OneTip extends OpMode {
                 Math.hypot(follower.pose().x() - tar.getX(), follower.pose().y() - tar.getY()),
                 follower.pose()
         );
-        switch(pathState) {
+
+
+        beepboop = new Point(follower.pose().x(), follower.pose().y(), follower.pose().heading());
+
+        double targetHeading = Math.toDegrees(Math.atan2(71 - beepboop.getY(), 56 - beepboop.getX()));
+        turret.update(beepboop, targetHeading);
+
+        switch (pathState) {
             case 1:
                 if (!follower.isBusy()) {
                     follower.follow(startToShoot.getPath());
@@ -97,6 +111,7 @@ public class OneTip extends OpMode {
     public void stop() {
 
         PeregrineConfiguration.endPose = follower.pose();
+        PeregrineConfiguration.turretTransferError = turret.turret.getCurrentPosition();
         follower.stop();
         PeregrineConfiguration.launcher.isLaunching = false;
         PeregrineConfiguration.launcher.isIntaking = false;

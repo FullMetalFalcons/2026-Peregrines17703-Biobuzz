@@ -57,26 +57,29 @@ public class PeregrinesTeleOp extends OpMode {
          * ADJUST VELOCITY CODE
          =====================*/
 
-
         if (gamepad2.dpadUpWasPressed()) {
-            PeregrineConfiguration.launcher.yIntercept += 500;
-            //PeregrineLauncher.servoOpenPositionCauseISaidSo += 0.1;
+            PeregrineConfiguration.launcher.factor += 0.01;
+            //PeregrineConfiguration.launcher.targetVelocity += 10;
         }
         if (gamepad2.dpadDownWasPressed()) {
-            PeregrineConfiguration.launcher.yIntercept -= 500;
-            //PeregrineLauncher.servoOpenPositionCauseISaidSo -= 0.1;
+            PeregrineConfiguration.launcher.factor -= 0.01;
+            //PeregrineConfiguration.launcher.targetVelocity -= 10;
         }
 
         if (gamepad2.yWasPressed()) {
             PeregrineConfiguration.launcher.isMatchLoaderActive = !PeregrineConfiguration.launcher.isMatchLoaderActive;
         }
 
+        /*
         if (robotPoint.getY() >= 75) {
             tar = RightHive;
         }
         else {
             tar = LeftHive;
         }
+         */
+
+        tar = new Point(56, 71);
 
         targetDistance = Math.hypot(tar.getX() - stephenPose.x(), tar.getY() - stephenPose.y());
 
@@ -112,14 +115,14 @@ public class PeregrinesTeleOp extends OpMode {
 
 
         if (gamepad2.left_bumper) {
-            PeregrineConfiguration.launcher.isIntaking = true;
+            PeregrineConfiguration.launcher.isIntaking = false;
             PeregrineConfiguration.launcher.isIntakingBackwards = true;
         }
         else if (gamepad2.right_bumper || gamepad1.right_bumper) {
             PeregrineConfiguration.launcher.isIntaking = true;
             PeregrineConfiguration.launcher.isIntakingBackwards = false;
         }
-        else {
+        else if (!PeregrineConfiguration.launcher.isLaunching) {
             PeregrineConfiguration.launcher.isIntaking = false;
             PeregrineConfiguration.launcher.isIntakingBackwards = false;
         }
@@ -131,6 +134,8 @@ public class PeregrinesTeleOp extends OpMode {
         if (gamepad2.backWasPressed() || gamepad1.backWasPressed()) { // Field Centric
             isFieldCentric = !isFieldCentric;
         }
+
+        if (gamepad2.bWasPressed()) PeregrineConfiguration.launcher.AutoShoot = !PeregrineConfiguration.launcher.AutoShoot;
 
         /* ======================
          *  MATCH LOADER CONTROL
@@ -165,7 +170,7 @@ public class PeregrinesTeleOp extends OpMode {
         /* ====================
          *  TURRET CONTROLLER
          =================== */
-        /*
+
 
         targetHeading = robotPoint.getY() <= 75 ?
                 Math.toDegrees(Math.atan2(
@@ -176,32 +181,35 @@ public class PeregrinesTeleOp extends OpMode {
                         LeftHive.getY() - robotPoint.getY(),
                         LeftHive.getX() - robotPoint.getX()
         ));
-         */
 
         // TODO: TESTING CHANGING AIMING POINT TO CENTER OF HIVE
-        targetHeading = Math.toDegrees(Math.atan2(71 - robotPoint.getY(), 56 - robotPoint.getX()));
+        targetHeading = Math.toDegrees(Math.atan2(71 - robotPoint.getY(), 52 - robotPoint.getX()));
 
         turret.update(robotPoint, targetHeading); // YOU USED PURPLELIB!!!
 
         /* ==================
          *  TELEMETRY DATA
          ================= */
-        telemetry.addData("X", stephenPose.x());
-        telemetry.addData("Y", stephenPose.y());
-        telemetry.addData("launcher vel: ", PeregrineConfiguration.launcher.flywheel.getVelocity());
-        telemetry.addData("target launcher vel: ", PeregrineConfiguration.launcher.targetVelocity);
-        telemetry.addData("Field Centric", isFieldCentric);
-        telemetry.addData("Heading", Math.toDegrees(stephenPose.heading()));
-        telemetry.addData("Matchloader Active: ", PeregrineConfiguration.launcher.isMatchLoaderActive);
-        telemetry.addData("distance", targetDistance);
-        telemetry.addData("robot angle", Math.toDegrees(robotPoint.getAngle()));
-        telemetry.addData("turret angle", turret.currentTurretAngle);
-        telemetry.addData("turret ticks", turret.turretTicks);
-        telemetry.addData("total turret angle: ", turret.currentTotalAngle);
-        telemetry.addData("turret Target", turret.turretTarget);
-        telemetry.addData("error ", turret.error);
-        telemetry.addData("target", targetHeading);
-        telemetry.addData("servo", PeregrineLauncher.servoOpenPositionCauseISaidSo);
+        telemetry.addLine("Position | ")
+                .addData("X", "%.2f", robotPoint.getX())
+                .addData("Y", "%.2f", robotPoint.getY())
+                .addData("H", "%.2f", Math.toDegrees(stephenPose.heading()));
+
+        telemetry.addLine("Launcher | ")
+        .addData("Cur: ", PeregrineConfiguration.launcher.flywheel.getVelocity())
+        .addData("Tar: ", PeregrineConfiguration.launcher.targetVelocity)
+        .addData("Distance: ", targetDistance)
+        .addData("Factor", PeregrineConfiguration.launcher.factor);
+
+        telemetry.addData("AutoShoot", PeregrineConfiguration.launcher.AutoShoot);
+
+        telemetry.addLine("Turret Info:");
+        telemetry.addData("| turret angle", turret.currentTurretAngle);
+        telemetry.addData("| turret ticks", turret.turretTicks);
+        telemetry.addData("| total turret angle: ", turret.currentTotalAngle);
+        telemetry.addData("| turret Target", turret.turretTarget);
+        telemetry.addData("| error ", turret.error);
+        telemetry.addData("| target", targetHeading);
         telemetry.addLine();
 
         // UPDATE

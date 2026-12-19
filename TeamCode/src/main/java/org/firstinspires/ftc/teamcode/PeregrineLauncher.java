@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -9,21 +7,38 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.purple.Point;
 
 public class PeregrineLauncher {
     public boolean isLaunching, isIntaking, isIntakingBackwards, isMatchLoaderActive, isGateOpen, isBusy;
+
+    public VoltageSensor voltageSensor;
+
+    public boolean AutoShoot = true;
+
+    public enum STATES {
+        IDLE, SPINUP, LAUNCHING, RESET
+    }
+
+    public double targetVelocity = 0.0;
+    public double voltageTuner;
+    public double factor = 1.04;
+
+    ElapsedTime timer;
+
+    public STATES state = STATES.IDLE;
+    double CycleTime = 3.5;
     public double lightColor = 0.7;
     public static double servoOpenPositionCauseISaidSo = 0.7;
     Pose target;
-    public double yIntercept = 1069.38963;
-    boolean launching = false;
     HardwareMap hwMap;
     Servo gate, matchLoader, light;
-    public DcMotorEx flywheel, intake;
-    public double targetVelocity;
-    public static double launcher_p = 200, launcher_f = 15.587;
+    DcMotorEx flywheel, intake;
+    public static double launcher_p = 290, launcher_f = 15.69; // - Tuned at 12.7 volts
+    //public static double launcher_p = 18.2, launcher_f = 14.794; // Tuned at 13.5 volts
 
     public PeregrineLauncher() {
         isBusy = false;
@@ -31,6 +46,7 @@ public class PeregrineLauncher {
 
     public void init(HardwareMap hwMap) {
         this.hwMap = hwMap;
+        voltageSensor = hwMap.get(VoltageSensor.class, "Control Hub");
 
         //turret = new PeregrineTurret(hwMap, robot);
         //turret.init();
@@ -56,11 +72,19 @@ public class PeregrineLauncher {
 
         isMatchLoaderActive = false;
         isGateOpen = false;
+
+        timer = new ElapsedTime();
+
+        voltageTuner = (double) 0.967*(12.7 / voltageSensor.getVoltage());
     }
 
     public void update(double distance, Pose robot) {
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
+
+        //factor = (voltageSensor.getVoltage() >= 13.0) ? 0.9 : 1.0;
+        targetVelocity = (double) factor*(voltageTuner*((1.77949*distance) + 1063.44562));
+
         //turret.loop(200, new Point(robot.x(), robot.y(), robot.heading()));
         if (robot.y() >= 70) {
             target = new Pose(57, 84);
@@ -69,51 +93,76 @@ public class PeregrineLauncher {
             target = new Pose(57, 57);
         }
 
-        if (isLaunching) {
-            targetVelocity = (0.0781046 * distance) + 1069.38963;
-            flywheel.setVelocity(1.035*targetVelocity);
-            isBusy = true;
-            launching = (flywheel.getVelocity() > targetVelocity - 15 && !launching);
-            if (launching && !MaxTurret.isMoving) {
-                isIntaking = true;
+
+        if (AutoShoot) {
+            if (isLaunching) {
+                flywheel.setVelocity(targetVelocity);
+                isBusy = true;
+                if (flywheel.getVelocity() > targetVelocity - 7 && !MaxTurret.isMoving) {
+                    isIntaking = true;
+                } else {
+                    isIntaking = false;
+                }
+            } else {
+                flywheel.setVelocity(0);
+                isGateOpen = false;
+                isBusy = false;
             }
-            else {
-                isIntaking = false;
-            }
-        }
-        else {
-            flywheel.setVelocity(0);
-            isGateOpen = false;
-            isBusy = false;
-            launching = false;
         }
 
-        if (isIntaking) {
-            intake.setPower(-1);
-        }
-        else if (isIntakingBackwards) {
-            intake.setPower(1);
-        }
-        else {
-            intake.setPower(0);
-        }
 
-        if (isMatchLoaderActive) {
-            matchLoader.setPosition(0.45);
-        }
-        else {
-            matchLoader.setPosition(0.0);
-        }
 
-        if (isGateOpen) {
-            gate.setPosition(servoOpenPositionCauseISaidSo);
-        }
-        else {
-            gate.setPosition(1.0);
-        }
+
+        if (isIntaking) intake.setPower(-0.85);
+        else if (isIntakingBackwards) intake.setPower(1);
+        else intake.setPower(0);
+
+        if (isMatchLoaderActive) matchLoader.setPosition(0.42);
+        else matchLoader.setPosition(0.0);
+
+        if (isGateOpen) gate.setPosition(servoOpenPositionCauseISaidSo);
+        else gate.setPosition(1.0);
+
 
         light.setPosition(lightColor);
+        if (!AutoShoot) launcherUpdate();
 
+    }
+
+    public void launcherUpdate() {
+        switch (state) {
+            case IDLE:
+                flywheel.setVelocity(0.0);
+                if (isLaunching) {
+                    state = STATES.SPINUP;
+                    isBusy = true;
+                }
+                break;
+            case SPINUP:
+                isBusy = true;
+                flywheel.setVelocity(targetVelocity);
+                if (!isLaunching) state = STATES.RESET;
+                else if (flywheel.getVelocity() >= targetVelocity - 10) {
+                    state = STATES.LAUNCHING;
+                    timer.reset();
+                }
+                break;
+            case LAUNCHING:
+                flywheel.setVelocity(targetVelocity);
+                isIntaking = !MaxTurret.isMoving;
+                if (!isLaunching) state = STATES.RESET;
+                else if (timer.seconds() >= CycleTime) {
+                    timer.reset();
+                    state = STATES.RESET;
+                }
+                break;
+            case RESET:
+                isLaunching = false;
+                isBusy = false;
+                isIntaking = false;
+                state = STATES.IDLE;
+                break;
+        }
     }
 
     public static double determineRotationDirection(double current, double target) {

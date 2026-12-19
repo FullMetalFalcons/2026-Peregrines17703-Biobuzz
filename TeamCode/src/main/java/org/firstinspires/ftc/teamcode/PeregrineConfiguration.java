@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 public class PeregrineConfiguration extends OpMode {
     public static MaxTurret turret = new MaxTurret();
     public static PeregrineLauncher launcher = new PeregrineLauncher();
+
+    public static double turretTransferError = 0.0;
     public static boolean isBlueTeam = false;
     public static Pose endPose = PeregrinePaths.startPose;
 
@@ -15,6 +17,10 @@ public class PeregrineConfiguration extends OpMode {
     public void init() {
         turret.init(hardwareMap);
         launcher.init(hardwareMap);
+
+        endPose = PeregrinePaths.startPose;
+        turretTransferError = 0.0;
+
     }
 
     @Override

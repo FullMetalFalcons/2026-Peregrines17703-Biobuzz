@@ -48,7 +48,7 @@ public class MaxTurret {
     {
         headingPIDF.setCoefficients(turretP, turretI, turretD, turretF);
         this.targetAngle = targetAngle;
-        turretTicks = turret.getCurrentPosition();
+        turretTicks = turret.getCurrentPosition() + PeregrineConfiguration.turretTransferError;
         currentTurretAngle = (turretTicks / ticksPerDegree);
         currentTotalAngle = robot.getAngle() + currentTurretAngle;
 
