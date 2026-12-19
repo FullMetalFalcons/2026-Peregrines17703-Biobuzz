@@ -18,6 +18,8 @@ public class ParkAuto extends OpMode {
     Follower follower;
     boolean hasRun = false;
 
+    MaxTurret turret = new MaxTurret();
+
     Pose startPose = new Pose(30, 134, -90);
     Pose parkPose = new Pose(5, 123, -90);
     @Override
@@ -25,6 +27,7 @@ public class ParkAuto extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
         PeregrineConfiguration.endPose = parkPose;
+        turret.init(hardwareMap);
     }
 
     @Override
@@ -40,6 +43,13 @@ public class ParkAuto extends OpMode {
     @Override
     public void stop() {
         PeregrineConfiguration.endPose = follower.pose();
+        PeregrineConfiguration.turretTransferError = turret.turret.getCurrentPosition();
+        follower.stop();
+        PeregrineConfiguration.launcher.isLaunching = false;
+        PeregrineConfiguration.launcher.isIntaking = false;
+        PeregrineConfiguration.launcher.isIntakingBackwards = false;
+        PeregrineConfiguration.launcher.isMatchLoaderActive = false;
+        PeregrineConfiguration.launcher.isGateOpen = false;
     }
 
     public Path getParkPath() {
