@@ -36,6 +36,12 @@ public class ParkAuto extends OpMode {
         }
 
     }
+
+    @Override
+    public void stop() {
+        PeregrineConfiguration.endPose = follower.pose();
+    }
+
     public Path getParkPath() {
         return new Route(startPose, parkPose).getPath();
     }
