@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.autos;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -10,6 +10,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.purple.Point;
 import org.firstinspires.ftc.teamcode.purple.Route;
+import org.firstinspires.ftc.teamcode.systems.MaxTurret;
+import org.firstinspires.ftc.teamcode.systems.PeregrineConfiguration;
 
 @Autonomous(name = "(!) One Tip")
 public class OneTip extends OpMode {
@@ -43,9 +45,7 @@ public class OneTip extends OpMode {
         PeregrineConfiguration.launcher.isGateOpen = false;
         follower.setPose(startPose);
         timer = new ElapsedTime();
-
         turret.init(hardwareMap);
-
         tar = new Point(56, 71);
     }
 

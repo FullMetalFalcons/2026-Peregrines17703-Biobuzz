@@ -1,11 +1,8 @@
-package org.firstinspires.ftc.teamcode;
-
-import static com.pedropathing.api.Paths.*;
+package org.firstinspires.ftc.teamcode.autos;
 
 import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.pedropathing.paths.*;
+
 import org.firstinspires.ftc.teamcode.purple.*;
 
 public class PeregrinePaths {

@@ -10,6 +10,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.purple.Point;
+import org.firstinspires.ftc.teamcode.systems.MaxTurret;
+import org.firstinspires.ftc.teamcode.systems.PeregrineConfiguration;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
@@ -101,12 +103,15 @@ public class PeregrinesTeleOp extends OpMode {
 
         if (gamepad2.right_trigger >= 0.2) {
             PeregrineConfiguration.launcher.isLaunching = true;
+            PeregrineConfiguration.launcher.reverse = false;
         }
         else if (gamepad2.left_trigger >= 0.2) {
-            PeregrineConfiguration.launcher.isLaunching = true;
+            PeregrineConfiguration.launcher.reverse = true;
+            PeregrineConfiguration.launcher.isLaunching = false;
         }
         else {
             PeregrineConfiguration.launcher.isLaunching = false;
+            PeregrineConfiguration.launcher.reverse = false;
         }
 
         /* ===================

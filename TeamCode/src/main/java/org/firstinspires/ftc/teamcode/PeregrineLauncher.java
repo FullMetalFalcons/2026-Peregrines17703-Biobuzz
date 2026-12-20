@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.purple.Point;
+import org.firstinspires.ftc.teamcode.systems.MaxTurret;
 
 public class PeregrineLauncher {
     public boolean isLaunching, isIntaking, isIntakingBackwards, isMatchLoaderActive, isGateOpen, isBusy;
@@ -18,6 +18,8 @@ public class PeregrineLauncher {
     public VoltageSensor voltageSensor;
 
     public boolean AutoShoot = true;
+
+    public boolean reverse;
 
     public enum STATES {
         IDLE, SPINUP, LAUNCHING, RESET
@@ -28,6 +30,7 @@ public class PeregrineLauncher {
     public double factor = 1.04;
 
     ElapsedTime timer;
+    ElapsedTime timer2;
 
     public STATES state = STATES.IDLE;
     double CycleTime = 3.5;
@@ -74,8 +77,11 @@ public class PeregrineLauncher {
         isGateOpen = false;
 
         timer = new ElapsedTime();
+        timer2 = new ElapsedTime();
 
         voltageTuner = (double) 0.967*(12.7 / voltageSensor.getVoltage());
+
+        matchLoader.setPosition(0.0);
     }
 
     public void update(double distance, Pose robot) {
@@ -98,18 +104,22 @@ public class PeregrineLauncher {
             if (isLaunching) {
                 flywheel.setVelocity(targetVelocity);
                 isBusy = true;
-                if (flywheel.getVelocity() > targetVelocity - 7 && !MaxTurret.isMoving) {
+                if (flywheel.getVelocity() > targetVelocity - 10 && !MaxTurret.isMoving) {
                     isIntaking = true;
+                    timer2.reset();
                 } else {
                     isIntaking = false;
                 }
             } else {
-                flywheel.setVelocity(0);
+                if (flywheel.getVelocity() >= 10) flywheel.setPower(-0.5);
+                else flywheel.setVelocity(0.0);
                 isGateOpen = false;
                 isBusy = false;
             }
         }
 
+        if (reverse) flywheel.setPower(-0.5);
+        else if (!AutoShoot) launcherUpdate();
 
 
 
@@ -125,7 +135,6 @@ public class PeregrineLauncher {
 
 
         light.setPosition(lightColor);
-        if (!AutoShoot) launcherUpdate();
 
     }
 
